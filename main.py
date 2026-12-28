@@ -7,14 +7,18 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 from langchain_pinecone import PineconeVectorStore
+from langchain_ollama import ChatOllama
 
 load_dotenv()
 
 print("Initializing components...")
 
-embeddings = OpenAIEmbeddings()
-llm = ChatOpenAI(model="gpt-6.2-sol")
+#embeddings = OpenAIEmbeddings()
+#llm = ChatOpenAI(model="gpt-6.2-sol")
+embeddings = OllamaEmbeddings(model="nomic-embed-text")
+llm = ChatOllama(temperature=0, model="qwen3.5:9b")
 
 vectorstore = PineconeVectorStore(
     index_name=os.environ["INDEX_NAME"], embedding=embeddings

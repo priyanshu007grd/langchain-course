@@ -5,6 +5,8 @@ from langchain_unstructured import UnstructuredLoader
 from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_text_splitters import CharacterTextSplitter
+from langchain_ollama import OllamaEmbeddings
+
 
 load_dotenv()
 
@@ -18,11 +20,12 @@ if __name__ == "__main__":
     document = loader.load()
 
     print("splitting...")
-    text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
+    text_splitter = CharacterTextSplitter(chunk_size=768, chunk_overlap=0)
     texts = text_splitter.split_documents(document)
     print(f"created {len(texts)} chunks")
 
-    embeddings = OpenAIEmbeddings(openai_api_key=os.environ.get("OPENAI_API_KEY"))
+    #embeddings = OpenAIEmbeddings(openai_api_key=os.environ.get("OPENAI_API_KEY"))
+    embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
     print("ingesting...")
     PineconeVectorStore.from_documents(
