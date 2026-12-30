@@ -17,7 +17,7 @@ def should_continue(state: MessagesState) -> str:
         return END
     return ACT
 
-flow = StateGraph(MessagesState)
+flow = StateGraph[MessagesState, None, MessagesState, MessagesState](MessagesState)
 
 flow.add_node(AGENT_REASON, run_agent_reasoning)
 flow.set_entry_point(AGENT_REASON)

@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
 from langchain_tavily import TavilySearch
 
 load_dotenv()
@@ -15,4 +16,5 @@ def triple(num:float) -> float:
 
 tools = [TavilySearch(max_results=1), triple]
 
-llm = ChatOpenAI(model="gpt-6.2-sol").bind_tools(tools)
+#llm = ChatOpenAI(model="gpt-6.2-sol").bind_tools(tools)
+llm = ChatOllama(temperature=0, model="qwen3:1.7b").bind_tools(tools)
