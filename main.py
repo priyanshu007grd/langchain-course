@@ -10,7 +10,15 @@ from langgraph.graph.message import add_messages
 
 from chains import generate_chain, reflect_chain
 
+# Short version:
 
+# - MessageGraph — schema for the graph state.
+# - TypedDict — state is a dictionary with fixed keys.
+# - messages — the state key.
+# - list[BaseMessage] — its value is a list of messages.
+# - Annotated[..., add_messages] — LangGraph should append/merge new messages instead of replacing the list.
+
+# In one line: a dictionary state with a messages list that LangGraph updates by merging new messages
 class MessageGraph(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
 
@@ -26,6 +34,7 @@ def generation_node(state: MessageGraph):
 def reflection_node(state: MessageGraph):
     res = reflect_chain.invoke({"messages": state["messages"]})
     return {"messages": [HumanMessage(content=res.content)]}
+    #The reflection chain’s LLM output is wrapped as a HumanMessage so the graph makes the model think the user sent the critique, enabling a back-and-forth conversation of generate → critique → revise
 
 
 builder = StateGraph(state_schema=MessageGraph)
@@ -40,7 +49,12 @@ def should_continue(state: MessageGraph):
     return REFLECT
 
 
-builder.add_conditional_edges(GENERATE, should_continue)
+builder.add_conditional_edges(GENERATE, 
+    should_continue,
+    {
+        REFLECT: REFLECT,
+        END: END,
+    },)
 builder.add_edge(REFLECT, GENERATE)
 
 graph = builder.compile()

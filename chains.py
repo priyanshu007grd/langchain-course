@@ -1,5 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_openai import ChatOpenAI
+# from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
 
 reflection_prompt = ChatPromptTemplate.from_messages(
     [
@@ -25,6 +26,7 @@ generation_prompt = ChatPromptTemplate.from_messages(
 )
 
 
-llm = ChatOpenAI(model="gpt-6.2-sol")
+# llm = ChatOpenAI(model="gpt-6.2-sol")
+llm = ChatOllama(temperature=0, model="qwen3:1.7b")
 generate_chain = generation_prompt | llm
 reflect_chain = reflection_prompt | llm
